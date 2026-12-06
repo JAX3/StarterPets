@@ -1,0 +1,58 @@
+{
+  "entity": "minecraft:axolotl",
+  "starter": true,
+  "order": 5,
+  "speciality": "healing",
+  "ratings": {
+    "combat": 3,
+    "defence": 2,
+    "mobility": 2,
+    "support": 5,
+    "utility": 2
+  },
+  "foods": [
+    "minecraft:cod",
+    "minecraft:salmon"
+  ],
+  "favourite_foods": [
+    "minecraft:tropical_fish"
+  ],
+  "per_level": {
+    "max_health": 0.6,
+    "attack_damage": 0.1
+  },
+  "passives": [
+    {
+      "type": "aura",
+      "name": "starterpets.ability.soothing_waters",
+      "effects": [
+        {
+          "effect": "minecraft:regeneration",
+          "amplifier": 0
+        }
+      ],
+      "range": 10,
+      "condition": "in_water"
+    }
+  ],
+  "active": {
+    "type": "boost",
+    "name": "starterpets.ability.bubble_blessing",
+    "effects": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "duration": 1200,
+    "range": 10,
+    "allies": true
+  },
+  "cooldown": 120,
+  "evolutions": [
+    [
+      "leucistic_axolotl",
+      "axolotl_sage"
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "entity": "minecraft:fox",
+  "starter": true,
+  "order": 3,
+  "speciality": "gathering",
+  "ratings": {
+    "combat": 3,
+    "defence": 2,
+    "mobility": 4,
+    "support": 1,
+    "utility": 4
+  },
+  "foods": [
+    "minecraft:chicken",
+    "minecraft:rabbit",
+    "minecraft:cooked_chicken",
+    "minecraft:cooked_rabbit"
+  ],
+  "favourite_foods": [
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries"
+  ],
+  "per_level": {
+    "max_health": 0.5,
+    "attack_damage": 0.15
+  },
+  "passives": [
+    {
+      "type": "collect",
+      "name": "starterpets.ability.light_fingers",
+      "range": 6
+    }
+  ],
+  "active": {
+    "type": "detect",
+    "name": "starterpets.ability.treasure_nose",
+    "target": "containers",
+    "range": 24
+  },
+  "cooldown": 60,
+  "evolutions": [
+    [
+      "arctic_fox"
+    ],
+    [
+      "forest_fox"
+    ]
+  ]
+}

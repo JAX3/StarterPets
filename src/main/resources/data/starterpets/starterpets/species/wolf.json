@@ -1,0 +1,59 @@
+{
+  "entity": "minecraft:wolf",
+  "starter": true,
+  "order": 1,
+  "speciality": "combat",
+  "ratings": {
+    "combat": 5,
+    "defence": 3,
+    "mobility": 3,
+    "support": 2,
+    "utility": 1
+  },
+  "foods": [
+    "minecraft:beef",
+    "minecraft:porkchop",
+    "minecraft:chicken",
+    "minecraft:mutton",
+    "minecraft:rabbit",
+    "minecraft:cooked_chicken",
+    "minecraft:cooked_mutton",
+    "minecraft:cooked_rabbit",
+    "minecraft:rotten_flesh"
+  ],
+  "favourite_foods": [
+    "minecraft:cooked_beef",
+    "minecraft:cooked_porkchop"
+  ],
+  "per_level": {
+    "max_health": 1.0,
+    "attack_damage": 0.25,
+    "armor": 0.1
+  },
+  "passives": [
+    {
+      "type": "protect",
+      "name": "starterpets.ability.loyal_guard"
+    }
+  ],
+  "active": {
+    "type": "boost",
+    "name": "starterpets.ability.howl",
+    "effects": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 0
+      }
+    ],
+    "duration": 300,
+    "range": 12,
+    "allies": true
+  },
+  "cooldown": 90,
+  "evolutions": [
+    [
+      "dire_wolf",
+      "guardian_wolf"
+    ]
+  ]
+}

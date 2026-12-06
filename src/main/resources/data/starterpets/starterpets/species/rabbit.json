@@ -1,0 +1,58 @@
+{
+  "entity": "minecraft:rabbit",
+  "starter": true,
+  "order": 4,
+  "speciality": "mobility",
+  "ratings": {
+    "combat": 1,
+    "defence": 1,
+    "mobility": 5,
+    "support": 3,
+    "utility": 2
+  },
+  "foods": [
+    "minecraft:carrot",
+    "minecraft:dandelion"
+  ],
+  "favourite_foods": [
+    "minecraft:golden_carrot"
+  ],
+  "per_level": {
+    "max_health": 0.4,
+    "movement_speed": 0.005
+  },
+  "passives": [
+    {
+      "type": "aura",
+      "name": "starterpets.ability.spring_step",
+      "effects": [
+        {
+          "effect": "minecraft:jump_boost",
+          "amplifier": 0
+        }
+      ],
+      "range": 8
+    }
+  ],
+  "active": {
+    "type": "boost",
+    "name": "starterpets.ability.quick_hop",
+    "effects": [
+      {
+        "effect": "minecraft:speed",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:jump_boost",
+        "amplifier": 1
+      }
+    ],
+    "duration": 300
+  },
+  "cooldown": 75,
+  "evolutions": [
+    [
+      "jackalope"
+    ]
+  ]
+}

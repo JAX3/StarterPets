@@ -1,0 +1,42 @@
+{
+  "entity": "minecraft:allay",
+  "starter": true,
+  "order": 10,
+  "speciality": "collecting",
+  "ratings": {
+    "combat": 1,
+    "defence": 1,
+    "mobility": 4,
+    "support": 2,
+    "utility": 5
+  },
+  "foods": [
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries"
+  ],
+  "favourite_foods": [
+    "minecraft:amethyst_shard"
+  ],
+  "per_level": {
+    "max_health": 0.4
+  },
+  "passives": [
+    {
+      "type": "collect",
+      "name": "starterpets.ability.helping_hands",
+      "range": 8
+    }
+  ],
+  "active": {
+    "type": "collect",
+    "name": "starterpets.ability.sweep",
+    "range": 24
+  },
+  "cooldown": 45,
+  "evolutions": [
+    [
+      "sprite",
+      "wisp"
+    ]
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "entity": "minecraft:bee",
+  "starter": true,
+  "order": 7,
+  "speciality": "farming",
+  "ratings": {
+    "combat": 2,
+    "defence": 1,
+    "mobility": 4,
+    "support": 3,
+    "utility": 5
+  },
+  "foods": [
+    "minecraft:dandelion",
+    "minecraft:poppy",
+    "minecraft:oxeye_daisy",
+    "minecraft:allium"
+  ],
+  "favourite_foods": [
+    "minecraft:cornflower",
+    "minecraft:sunflower"
+  ],
+  "per_level": {
+    "max_health": 0.4,
+    "attack_damage": 0.1
+  },
+  "passives": [
+    {
+      "type": "grow",
+      "name": "starterpets.ability.pollinate",
+      "target": "crops",
+      "range": 6
+    }
+  ],
+  "active": {
+    "type": "grow",
+    "name": "starterpets.ability.bloom",
+    "target": "crops",
+    "range": 8
+  },
+  "cooldown": 90,
+  "evolutions": [
+    [
+      "worker_bee",
+      "queen_bee"
+    ]
+  ]
+}

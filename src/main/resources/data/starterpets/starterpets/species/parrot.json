@@ -1,0 +1,53 @@
+{
+  "entity": "minecraft:parrot",
+  "starter": true,
+  "order": 6,
+  "speciality": "scouting",
+  "ratings": {
+    "combat": 1,
+    "defence": 1,
+    "mobility": 5,
+    "support": 3,
+    "utility": 4
+  },
+  "foods": [
+    "minecraft:wheat_seeds",
+    "minecraft:pumpkin_seeds",
+    "minecraft:beetroot_seeds",
+    "minecraft:torchflower_seeds"
+  ],
+  "favourite_foods": [
+    "minecraft:melon_seeds"
+  ],
+  "per_level": {
+    "max_health": 0.4
+  },
+  "passives": [
+    {
+      "type": "detect",
+      "name": "starterpets.ability.lookout",
+      "target": "hostile",
+      "range": 16
+    }
+  ],
+  "active": {
+    "type": "boost",
+    "name": "starterpets.ability.featherfall",
+    "effects": [
+      {
+        "effect": "minecraft:slow_falling",
+        "amplifier": 0
+      }
+    ],
+    "duration": 400,
+    "range": 8,
+    "allies": true
+  },
+  "cooldown": 60,
+  "evolutions": [
+    [
+      "macaw",
+      "storm_parrot"
+    ]
+  ]
+}

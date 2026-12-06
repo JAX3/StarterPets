@@ -1,0 +1,58 @@
+{
+  "entity": "minecraft:turtle",
+  "starter": true,
+  "order": 8,
+  "speciality": "defence",
+  "ratings": {
+    "combat": 1,
+    "defence": 5,
+    "mobility": 1,
+    "support": 4,
+    "utility": 2
+  },
+  "foods": [
+    "minecraft:kelp"
+  ],
+  "favourite_foods": [
+    "minecraft:seagrass"
+  ],
+  "per_level": {
+    "max_health": 1.2,
+    "armor": 0.2,
+    "movement_speed": 0.006
+  },
+  "passives": [
+    {
+      "type": "aura",
+      "name": "starterpets.ability.shell_guard",
+      "effects": [
+        {
+          "effect": "minecraft:resistance",
+          "amplifier": 0
+        }
+      ],
+      "range": 6,
+      "condition": "sneaking"
+    }
+  ],
+  "active": {
+    "type": "boost",
+    "name": "starterpets.ability.hard_shell",
+    "effects": [
+      {
+        "effect": "minecraft:resistance",
+        "amplifier": 1
+      }
+    ],
+    "duration": 200,
+    "range": 8,
+    "allies": true
+  },
+  "cooldown": 90,
+  "evolutions": [
+    [
+      "sea_turtle",
+      "ancient_tortoise"
+    ]
+  ]
+}

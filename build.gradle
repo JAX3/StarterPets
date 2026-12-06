@@ -40,6 +40,11 @@ neoForge {
             if (project.hasProperty('dev_username') && !project.dev_username.toString().isBlank()) {
                 programArguments.addAll '--username', project.dev_username.toString()
             }
+            // ./gradlew runClient -PscreenCheck : makes a flat world, screenshots the mod's screens, quits (see ScreenCheck)
+            if (project.hasProperty('screenCheck')) {
+                systemProperty 'starterpets.screenCheck', 'true'
+                programArguments.addAll '--width', '1280', '--height', '720'
+            }
         }
         server {
             server()
@@ -159,6 +164,7 @@ jar {
     }
     // GameTests and their data stay out of the released jar; dev runs use the build folders and keep them.
     exclude 'com/jax3/starterpets/gametest/**',
+            'com/jax3/starterpets/compat/McTest*',
             'data/starterpets/test_instance/**',
             'data/starterpets/test_environment/**',
             'data/starterpets/structure/**'

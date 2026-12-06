@@ -1,0 +1,52 @@
+{
+  "entity": "minecraft:frog",
+  "starter": true,
+  "order": 9,
+  "speciality": "agility",
+  "ratings": {
+    "combat": 2,
+    "defence": 2,
+    "mobility": 4,
+    "support": 3,
+    "utility": 3
+  },
+  "foods": [
+    "minecraft:slime_ball"
+  ],
+  "favourite_foods": [
+    "minecraft:magma_cream"
+  ],
+  "per_level": {
+    "max_health": 0.5,
+    "attack_damage": 0.1
+  },
+  "passives": [
+    {
+      "type": "aura",
+      "name": "starterpets.ability.leap",
+      "effects": [
+        {
+          "effect": "minecraft:jump_boost",
+          "amplifier": 0
+        }
+      ],
+      "range": 8
+    }
+  ],
+  "active": {
+    "type": "detect",
+    "name": "starterpets.ability.slime_sense",
+    "target": "slimes",
+    "range": 32,
+    "duration": 300
+  },
+  "cooldown": 60,
+  "evolutions": [
+    [
+      "tree_frog"
+    ],
+    [
+      "bullfrog"
+    ]
+  ]
+}

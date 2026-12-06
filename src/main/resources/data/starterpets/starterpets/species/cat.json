@@ -1,0 +1,52 @@
+{
+  "entity": "minecraft:cat",
+  "starter": true,
+  "order": 2,
+  "speciality": "awareness",
+  "ratings": {
+    "combat": 2,
+    "defence": 2,
+    "mobility": 4,
+    "support": 3,
+    "utility": 3
+  },
+  "foods": [
+    "minecraft:cod",
+    "minecraft:salmon"
+  ],
+  "favourite_foods": [
+    "minecraft:cooked_cod",
+    "minecraft:cooked_salmon"
+  ],
+  "per_level": {
+    "max_health": 0.5,
+    "movement_speed": 0.004
+  },
+  "passives": [
+    {
+      "type": "aura",
+      "name": "starterpets.ability.light_paws",
+      "effects": [
+        {
+          "effect": "minecraft:speed",
+          "amplifier": 0
+        }
+      ],
+      "range": 8
+    }
+  ],
+  "active": {
+    "type": "detect",
+    "name": "starterpets.ability.keen_eyes",
+    "target": "hostile",
+    "range": 24,
+    "duration": 200
+  },
+  "cooldown": 60,
+  "evolutions": [
+    [
+      "shadow_cat",
+      "panther"
+    ]
+  ]
+}
