@@ -1,0 +1,182 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+// The Minecraft version to build for: ./gradlew build -Pmc=26.2 or -Pmc=26.1 (default 26.3). Each one has a
+// versions/<mc>.properties file (Minecraft and NeoForge versions) and a src/mc/<mc> folder for the few classes and data
+// files that differ between versions; everything else in src/main is shared.
+def mc = (findProperty('mc') ?: '26.3').toString()
+def mcProps = file("versions/${mc}.properties")
+if (!mcProps.exists()) {
+    throw new GradleException("Unsupported Minecraft version '${mc}': there is no versions/${mc}.properties")
+}
+def mcValues = new Properties()
+mcProps.withInputStream { mcValues.load(it) }
+mcValues.each { key, value -> project.ext.set(key.toString(), value.toString()) }
+def defaultMc = mc == '26.3'
+
+// The jar says which Minecraft it is for: starterpets-0.1.0-mc26.2.jar
+version = "${mod_version}-mc${mc}"
+group = mod_group_id
+// Each Minecraft version builds in its own folder and runs in its own game folder. 26.3 keeps build/ and run/.
+if (!defaultMc) layout.buildDirectory = file("build/mc${mc}")
+
+base {
+    archivesName = mod_id
+}
+
+// Minecraft 26.x ships Java 25, so mods target Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (project.hasProperty('dev_username') && !project.dev_username.toString().isBlank()) {
+                programArguments.addAll '--username', project.dev_username.toString()
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // Runs every GameTest on a headless server and exits with a non-zero code on failure.
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        configureEach {
+            gameDirectory = project.file(defaultMc ? 'run' : "run-${mc}")
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    // Puts Minecraft/NeoForge on the unit-test classpath (src/test).
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
+}
+
+sourceSets.main.java.srcDir "src/mc/${mc}/java"
+sourceSets.main.resources.srcDir "src/mc/${mc}/resources"
+
+// Deletes compiled classes whose source is gone: incremental builds can leave them behind, and they then ship in the jar
+// (or, for tests, still run). A nested class is stale when it's older than its outer class, since javac writes every class
+// of a source file together.
+[compileJava: sourceSets.main, compileTestJava: sourceSets.test].each { taskName, set ->
+    tasks.named(taskName) {
+        def srcDirs = set.java.srcDirs.collect { it } // read now: the configuration cache can't reach the project later
+        def outDir = destinationDirectory
+        doLast {
+            def sources = [] as Set
+            srcDirs.findAll { it.exists() }.each { dir ->
+                dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                    if (f.name.endsWith('.java')) sources << dir.toPath().relativize(f.toPath()).toString().replace('\\', '/').replaceAll(/\.java$/, '')
+                }
+            }
+            def out = outDir.get().asFile
+            def stale = []
+            if (out.exists()) out.eachFileRecurse(groovy.io.FileType.FILES) { cls ->
+                if (!cls.name.endsWith('.class')) return
+                def path = out.toPath().relativize(cls.toPath()).toString().replace('\\', '/').replaceAll(/\.class$/, '')
+                def name = path.replaceAll(/\$.*$/, '')
+                def outer = new File(out, name + '.class')
+                if (!sources.contains(name)) stale << cls
+                else if (path != name && outer.exists() && cls.lastModified() < outer.lastModified() - 2000) stale << cls
+            }
+            if (!stale.isEmpty()) {
+                println "Deleting ${stale.size()} compiled classes whose sources are gone"
+                stale.each { it.delete() }
+                def dirs = []
+                out.eachDirRecurse { dirs << it }
+                dirs.sort { -it.path.length() }.each { if (it.list()?.length == 0) it.delete() }
+            }
+        }
+    }
+}
+
+// 'localRuntime': present in the dev runs but not published as a dependency (as in the NeoForge MDK).
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+}
+
+// Expands the properties above into neoforge.mods.toml.
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:deprecation'
+}
+
+jar {
+    // -PjarDir=<folder>: put the finished jar there instead of build/libs.
+    if (project.hasProperty('jarDir')) {
+        destinationDirectory = file(project.property('jarDir').toString())
+    }
+    // GameTests and their data stay out of the released jar; dev runs use the build folders and keep them.
+    exclude 'com/jax3/starterpets/gametest/**',
+            'data/starterpets/test_instance/**',
+            'data/starterpets/test_environment/**',
+            'data/starterpets/structure/**'
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : mod_authors
+        ])
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
