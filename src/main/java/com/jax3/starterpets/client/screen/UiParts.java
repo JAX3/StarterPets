@@ -30,6 +30,8 @@ final class UiParts {
     /** Client-side mobs for previews, one per type, kept until the world changes. */
     private static final Map<EntityType<?>, LivingEntity> PREVIEWS = new HashMap<>();
     private static Object previewLevel;
+    /** Ids for preview mobs: negative, so they never match a real entity. */
+    private static int nextPreviewId = -1000;
 
     private UiParts() {}
 
@@ -78,7 +80,9 @@ final class UiParts {
         }
         return PREVIEWS.computeIfAbsent(type, t -> {
             Entity entity = t.create(mc.level, EntitySpawnReason.LOAD);
-            return entity instanceof LivingEntity living ? living : null;
+            if (!(entity instanceof LivingEntity living)) return null;
+            living.setId(nextPreviewId--); // never added to the level, but rendering reads the id
+            return living;
         });
     }
 

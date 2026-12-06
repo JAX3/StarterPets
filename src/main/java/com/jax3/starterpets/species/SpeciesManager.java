@@ -3,7 +3,6 @@ package com.jax3.starterpets.species;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.jax3.starterpets.StarterPets;
-import com.jax3.starterpets.network.Net;
 import com.jax3.starterpets.network.SyncSpeciesPayload;
 import com.mojang.serialization.DataResult;
 import java.io.IOException;
@@ -77,7 +76,8 @@ public final class SpeciesManager extends SimplePreparableReloadListener<Map<Ide
         @SubscribeEvent
         public static void onDatapackSync(OnDatapackSyncEvent event) {
             var payload = new SyncSpeciesPayload(SpeciesRegistry.server().entries());
-            event.getRelevantPlayers().forEach(player -> Net.send(player, payload));
+            // Sent directly: a joining player isn't in the player list yet, which Net.send checks for.
+            event.getRelevantPlayers().forEach(player -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload));
         }
 
         @SubscribeEvent

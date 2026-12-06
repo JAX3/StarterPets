@@ -140,15 +140,16 @@ public final class StarterScreen extends Screen {
         String[] labels = {"combat", "defence", "mobility", "support", "utility"};
         int[] values = {r.combat(), r.defence(), r.mobility(), r.support(), r.utility()};
         int[] colours = {0xFFE0605A, 0xFF6A9CE0, 0xFF6AD0A0, 0xFFE0A0E0, 0xFFE0C060};
+        int labelW = 0;
+        for (String label : labels) labelW = Math.max(labelW, font.width(Component.translatable("starterpets.rating." + label)));
         for (int i = 0; i < 5; i++) {
-            int col = i % 2, row = i / 2;
-            int lx = rx + col * 84, ly = ry + row * 11;
-            g.text(font, Component.translatable("starterpets.rating." + labels[i]), lx, ly, UiParts.TEXT, false);
-            UiParts.stars(g, lx + 38, ly + 1, values[i], colours[i]);
+            int ly = ry + i * 10;
+            g.text(font, Component.translatable("starterpets.rating." + labels[i]), rx, ly, UiParts.TEXT, false);
+            UiParts.stars(g, rx + labelW + 6, ly + 1, values[i], colours[i]);
         }
         // Abilities.
         int textW = WIDTH - LIST_W - PREVIEW_W - 24;
-        int ty = ry + 36;
+        int ty = ry + 54;
         for (Ability passive : species.passives()) {
             ty = ability(g, passive, Component.translatable("starterpets.ability.passive"), rx, ty, textW);
         }

@@ -70,6 +70,7 @@ public final class ScreenCheck {
         MinecraftServer server = mc.getSingleplayerServer();
         if (mc.player == null || server == null || mc.level == null) return;
         tick++;
+        McClient.clearToasts(mc);
         switch (tick) {
             case 60 -> {
                 StarterPets.LOGGER.info("Screen check: open on join = {}", McClient.screen(mc) instanceof StarterScreen);

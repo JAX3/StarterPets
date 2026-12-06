@@ -22,4 +22,9 @@ public final class McClient {
     public static com.mojang.blaze3d.pipeline.RenderTarget mainTarget(Minecraft mc) {
         return mc.getMainRenderTarget();
     }
+
+    /** Clears the toasts in the corner (advancements, tutorials). */
+    public static void clearToasts(Minecraft mc) {
+        mc.getToastManager().clear();
+    }
 }
