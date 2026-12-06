@@ -1,5 +1,7 @@
 # Starter Pets
 
+![Starter Pets](docs/banner.png)
+
 A NeoForge mod for **Minecraft 26.1, 26.2 and 26.3**: pick a starter companion when you first join, and raise it into a
 partner that follows you, fights beside you, and helps in its own way. Companions are the vanilla mobs you know, so
 they look and sound like themselves.

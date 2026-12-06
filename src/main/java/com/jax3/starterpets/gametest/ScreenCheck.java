@@ -60,6 +60,9 @@ public final class ScreenCheck {
         });
     }
 
+    /** The starters in list order. */
+    private static final String[] STARTERS = {"wolf", "cat", "fox", "rabbit", "axolotl", "parrot", "bee", "turtle", "frog", "allay"};
+
     private static void shot(Minecraft mc, String name) {
         Screenshot.grab(mc.gameDirectory, "sp_" + name + ".png", McClient.mainTarget(mc), 1,
                 msg -> StarterPets.LOGGER.warn("Screen check {}: {}", name, msg.getString()));
@@ -71,36 +74,36 @@ public final class ScreenCheck {
         if (mc.player == null || server == null || mc.level == null) return;
         tick++;
         McClient.clearToasts(mc);
+        // Every starter in turn: select at 70 + 25i, screenshot 20 ticks later.
+        if (tick >= 70 && tick < 70 + STARTERS.length * 25) {
+            int i = (tick - 70) / 25, step = (tick - 70) % 25;
+            if (step == 0) select(mc, i);
+            if (step == 20) shot(mc, "starter_" + STARTERS[i]);
+            return;
+        }
         switch (tick) {
             case 60 -> {
                 StarterPets.LOGGER.info("Screen check: open on join = {}", McClient.screen(mc) instanceof StarterScreen);
                 if (!(McClient.screen(mc) instanceof StarterScreen)) McClient.setScreen(mc, new StarterScreen());
             }
-            case 90 -> shot(mc, "starter_wolf");
-            case 95 -> select(mc, 2);
-            case 120 -> shot(mc, "starter_fox");
-            case 125 -> select(mc, 4);
-            case 150 -> shot(mc, "starter_axolotl");
-            case 155 -> select(mc, 9);
-            case 180 -> shot(mc, "starter_allay");
-            case 185 -> {
+            case 335 -> {
                 ClientPacketDistributor.sendToServer(new ClaimStarterPayload(StarterPets.id("wolf"), "Rex"));
                 McClient.setScreen(mc, null);
             }
-            case 250 -> shot(mc, "claimed");
-            case 255 -> ClientPacketDistributor.sendToServer(new RequestCompanionsPayload(true));
-            case 300 -> {
+            case 400 -> shot(mc, "claimed");
+            case 405 -> ClientPacketDistributor.sendToServer(new RequestCompanionsPayload(true));
+            case 450 -> {
                 StarterPets.LOGGER.info("Screen check: companion screen open = {}", McClient.screen(mc) instanceof CompanionScreen);
                 shot(mc, "companions");
             }
-            case 305 -> server.execute(() -> {
+            case 455 -> server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 for (Mob mob : Companions.nearby(player, 32)) {
                     KnockOut.knockOut(mob, (ServerLevel) mob.level());
                 }
             });
-            case 350 -> shot(mc, "companions_knocked_out");
-            case 360 -> mc.stop();
+            case 500 -> shot(mc, "companions_knocked_out");
+            case 510 -> mc.stop();
             default -> { }
         }
     }

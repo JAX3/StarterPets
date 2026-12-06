@@ -41,9 +41,11 @@ neoForge {
                 programArguments.addAll '--username', project.dev_username.toString()
             }
             // ./gradlew runClient -PscreenCheck : makes a flat world, screenshots the mod's screens, quits (see ScreenCheck)
+            // -PscreenSize=2560x1440 shoots at a bigger size (bigger GUI scale too)
             if (project.hasProperty('screenCheck')) {
                 systemProperty 'starterpets.screenCheck', 'true'
-                programArguments.addAll '--width', '1280', '--height', '720'
+                def size = project.findProperty('screenSize')?.toString()?.split('x') ?: ['1280', '720']
+                programArguments.addAll '--width', size[0], '--height', size[1]
             }
         }
         server {
