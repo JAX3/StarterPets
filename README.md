@@ -15,6 +15,11 @@ The starter screen opens the first time you join (or press **K**, or use `/start
 10 starters turning in a preview, with what it's good at, its star ratings, its abilities and how it can evolve. Name it
 and choose: you only get one, and it's yours for good.
 
+**Colours:** the arrows under the preview pick its coat, from the ones its mob comes in: 9 for the Wolf (Pale, Woods,
+Ashen, Black, Chestnut, Rusty, Spotted, Striped, Snowy), 11 for the Cat, 6 for the Rabbit, 5 each for the Axolotl and
+Parrot, 3 for the Frog and 2 for the Fox. The Bee, Turtle and Allay come in one. It keeps its coat when you store and
+summon it.
+
 | Starter | Always on | Ability (V) |
 |---|---|---|
 | Wolf | **Loyal Guard**: attacks what hurts you and what you attack | **Howl**: Strength for you and your pets |
@@ -66,7 +71,9 @@ experience, friendship and cooldown multipliers, knocked-out time, permanent dea
 ## Data packs
 
 Each species is a JSON file in `data/<namespace>/starterpets/species/`: its mob, whether it's a starter, ratings, foods,
-per-level bonuses, abilities (`aura`, `boost`, `collect`, `detect`, `grow`, `protect`) and evolution paths. Add a file to
+per-level bonuses, abilities (`aura`, `boost`, `collect`, `detect`, `grow`, `protect`), evolution paths and the colours
+it can be picked in (`colours`: a data component of its mob, such as `minecraft:wolf/variant`, and the values it can
+take, named by `starterpets.colour.<species>.<value>` in the lang file). Add a file to
 add a companion, or override one of the built-in files in
 [`src/main/resources/data/starterpets/starterpets/species`](src/main/resources/data/starterpets/starterpets/species) to
 change it. NeoForge load conditions work, and `/reload` picks up changes.

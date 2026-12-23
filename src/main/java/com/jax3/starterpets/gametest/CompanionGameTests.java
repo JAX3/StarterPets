@@ -20,7 +20,12 @@ import com.jax3.starterpets.network.RequestCompanionsPayload;
 import com.jax3.starterpets.network.SyncSpeciesPayload;
 import com.jax3.starterpets.species.Ability;
 import com.jax3.starterpets.species.CompanionSpecies;
+import com.jax3.starterpets.species.SpeciesColours;
 import com.jax3.starterpets.species.SpeciesRegistry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.wolf.WolfVariants;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
@@ -82,6 +87,8 @@ public final class CompanionGameTests {
         TESTS.put("strangers_cannot_interact", CompanionGameTests::strangersCannotInteract);
         TESTS.put("guard_fights_hostiles", CompanionGameTests::guardFightsHostiles);
         TESTS.put("companion_list", CompanionGameTests::companionList);
+        TESTS.put("starter_colours", CompanionGameTests::starterColours);
+        TESTS.put("starter_colour_kept", CompanionGameTests::starterColourKept);
         TESTS.forEach((name, fn) -> FUNCTIONS.register(name, () -> fn));
     }
 
@@ -168,6 +175,9 @@ public final class CompanionGameTests {
             s.active().ifPresent(a -> check(h, lang.has(a.name()) && lang.has(a.name() + ".desc"), "No text for " + a.name()));
             for (List<String> path : s.evolutions()) {
                 for (String stage : path) check(h, lang.has(CompanionSpecies.evolutionKey(stage)), "No name for evolution " + stage);
+            }
+            for (String colour : s.colourValues()) {
+                check(h, lang.has(CompanionSpecies.colourKey(entry.id(), colour)), "No name for colour " + CompanionSpecies.colourKey(entry.id(), colour));
             }
         }
         h.succeed();
@@ -290,6 +300,54 @@ public final class CompanionGameTests {
             check(h, Companions.data(back).generation == 1, "Generation not bumped");
             check(h, Companions.records(owner).get(uuid).place == PlayerCompanions.Place.OUT, "Record still says stored");
             h.succeed();
+        });
+    }
+
+    /** Seven starters come in several colours, every one a real coat; claiming in one gives the mob that coat. */
+    private static void starterColours(GameTestHelper h) {
+        List<String> coloured = List.of("wolf", "cat", "fox", "rabbit", "axolotl", "parrot", "frog");
+        for (Identifier id : SpeciesRegistry.server().starters()) {
+            CompanionSpecies s = SpeciesRegistry.server().get(id).orElseThrow();
+            check(h, coloured.contains(id.getPath()) == s.colourValues().size() > 1, id + " colours: " + s.colourValues());
+            check(h, SpeciesColours.allValid(s, h.getLevel().registryAccess()), id + " has a colour its mob doesn't: " + s.colourValues());
+        }
+        check(h, species(h, "wolf").colourValues().size() == 9 && species(h, "cat").colourValues().size() == 11, "Wolf or cat coats missing");
+        // A black wolf.
+        ServerPlayer first = owner(h, new BlockPos(2, 1, 2));
+        check(h, Companions.claimStarter(first, StarterPets.id("wolf"), "", "minecraft:black") == null, "Black wolf refused");
+        Mob wolf = Companions.find(h.getLevel().getServer(), Companions.records(first).entries().get(0).uuid);
+        check(h, wolf != null && wolf.get(DataComponents.WOLF_VARIANT).is(WolfVariants.BLACK), "Wolf isn't black");
+        check(h, Companions.data(wolf).colour.equals("minecraft:black"), "Colour not recorded: " + Companions.data(wolf).colour);
+        // A snow fox (an enum coat rather than a registry one).
+        ServerPlayer second = owner(h, new BlockPos(4, 1, 4));
+        check(h, Companions.claimStarter(second, StarterPets.id("fox"), "", "snow") == null, "Snow fox refused");
+        Mob fox = Companions.find(h.getLevel().getServer(), Companions.records(second).entries().get(0).uuid);
+        check(h, fox != null && fox.get(DataComponents.FOX_VARIANT) == Fox.Variant.SNOW, "Fox isn't a snow fox");
+        // A colour the cat doesn't come in: claimed all the same, in the coat it was born with.
+        ServerPlayer third = owner(h, new BlockPos(6, 1, 2));
+        check(h, Companions.claimStarter(third, StarterPets.id("cat"), "", "minecraft:pale") == null, "Claim refused over a bad colour");
+        Mob cat = Companions.find(h.getLevel().getServer(), Companions.records(third).entries().get(0).uuid);
+        check(h, cat != null && Companions.data(cat).colour.isEmpty(), "A colour it doesn't come in was recorded");
+        h.succeed();
+    }
+
+    /** Stored and summoned, a companion keeps its coat, whether it comes back from its saved copy or made afresh. */
+    private static void starterColourKept(GameTestHelper h) {
+        ServerPlayer owner = owner(h, new BlockPos(3, 1, 3));
+        check(h, Companions.claimStarter(owner, StarterPets.id("axolotl"), "", "blue") == null, "Blue axolotl refused");
+        var uuid = Companions.records(owner).entries().get(0).uuid;
+        check(h, Companions.store(owner, uuid), "Store refused");
+        h.runAfterDelay(2, () -> {
+            Mob back = Companions.summon(owner, uuid);
+            check(h, back != null && back.get(DataComponents.AXOLOTL_VARIANT) == Axolotl.Variant.BLUE, "Lost its colour coming back from its saved copy");
+            // With no saved copy it's made afresh, and given its colour again.
+            check(h, Companions.store(owner, uuid), "Second store refused");
+            Companions.records(owner).get(uuid).snapshot = null;
+            h.runAfterDelay(2, () -> {
+                Mob fresh = Companions.summon(owner, uuid);
+                check(h, fresh != null && fresh.get(DataComponents.AXOLOTL_VARIANT) == Axolotl.Variant.BLUE, "Lost its colour made afresh");
+                h.succeed();
+            });
         });
     }
 

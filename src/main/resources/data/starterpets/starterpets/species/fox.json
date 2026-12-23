@@ -45,5 +45,12 @@
     [
       "forest_fox"
     ]
-  ]
+  ],
+  "colours": {
+    "component": "minecraft:fox/variant",
+    "values": [
+      "red",
+      "snow"
+    ]
+  }
 }

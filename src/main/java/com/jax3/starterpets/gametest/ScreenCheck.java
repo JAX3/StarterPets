@@ -74,10 +74,12 @@ public final class ScreenCheck {
         if (mc.player == null || server == null || mc.level == null) return;
         tick++;
         McClient.clearToasts(mc);
-        // Every starter in turn: select at 70 + 25i, screenshot 20 ticks later.
+        // Every starter in turn: select at 70 + 25i, screenshot 20 ticks later. The ones that come in more than one
+        // colour are shown in their third (wrapping round), to check the colour picker.
         if (tick >= 70 && tick < 70 + STARTERS.length * 25) {
             int i = (tick - 70) / 25, step = (tick - 70) % 25;
             if (step == 0) select(mc, i);
+            if (step == 5 && McClient.screen(mc) instanceof StarterScreen screen) screen.selectColour(2);
             if (step == 20) shot(mc, "starter_" + STARTERS[i]);
             return;
         }
@@ -87,7 +89,7 @@ public final class ScreenCheck {
                 if (!(McClient.screen(mc) instanceof StarterScreen)) McClient.setScreen(mc, new StarterScreen());
             }
             case 335 -> {
-                ClientPacketDistributor.sendToServer(new ClaimStarterPayload(StarterPets.id("wolf"), "Rex"));
+                ClientPacketDistributor.sendToServer(new ClaimStarterPayload(StarterPets.id("wolf"), "Rex", "minecraft:black"));
                 McClient.setScreen(mc, null);
             }
             case 400 -> shot(mc, "claimed");

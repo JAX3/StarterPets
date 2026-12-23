@@ -39,7 +39,8 @@ public final class CompanionData {
             BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("favourite").forGetter(d -> Optional.ofNullable(d.favourite)),
             Codec.INT.optionalFieldOf("generation", 0).forGetter(d -> d.generation),
             Timers.CODEC.optionalFieldOf("timers", Timers.NONE).forGetter(d -> d.timers),
-            Identifier.CODEC.listOf().optionalFieldOf("biomes", List.of()).forGetter(d -> d.biomes)
+            Identifier.CODEC.listOf().optionalFieldOf("biomes", List.of()).forGetter(d -> d.biomes),
+            Codec.STRING.optionalFieldOf("colour", "").forGetter(d -> d.colour)
     ).apply(i, CompanionData::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CompanionData> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
@@ -61,10 +62,12 @@ public final class CompanionData {
     public int generation;
     public Timers timers;
     public List<Identifier> biomes;
+    /** The coat its owner picked (one of its species' colours), or empty for the one its mob was born with. */
+    public String colour;
 
     private CompanionData(Optional<UUID> owner, Identifier species, String name, int level, int xp, int friendship,
                           Personality personality, Mode mode, boolean passive, Optional<BlockPos> post, Optional<Item> favourite,
-                          int generation, Timers timers, List<Identifier> biomes) {
+                          int generation, Timers timers, List<Identifier> biomes, String colour) {
         this.owner = owner.orElse(null);
         this.species = species;
         this.name = name;
@@ -79,17 +82,18 @@ public final class CompanionData {
         this.generation = generation;
         this.timers = timers;
         this.biomes = new ArrayList<>(biomes);
+        this.colour = colour;
     }
 
     /** What an ordinary mob carries: no owner, so not a companion. */
     public static CompanionData none() {
         return new CompanionData(Optional.empty(), Identifier.withDefaultNamespace("none"), "", 1, 0, 0, Personality.LOYAL,
-                Mode.FOLLOW, false, Optional.empty(), Optional.empty(), 0, Timers.NONE, List.of());
+                Mode.FOLLOW, false, Optional.empty(), Optional.empty(), 0, Timers.NONE, List.of(), "");
     }
 
     public static CompanionData create(UUID owner, Identifier species, String name, Personality personality, @Nullable Item favourite, int friendship) {
         return new CompanionData(Optional.of(owner), species, name, 1, 0, friendship, personality, Mode.FOLLOW, false,
-                Optional.empty(), Optional.ofNullable(favourite), 0, Timers.NONE, List.of());
+                Optional.empty(), Optional.ofNullable(favourite), 0, Timers.NONE, List.of(), "");
     }
 
     public boolean isCompanion() {
@@ -102,7 +106,7 @@ public final class CompanionData {
 
     public CompanionData copy() {
         return new CompanionData(Optional.ofNullable(owner), species, name, level, xp, friendship, personality, mode, passive,
-                Optional.ofNullable(post), Optional.ofNullable(favourite), generation, timers, biomes);
+                Optional.ofNullable(post), Optional.ofNullable(favourite), generation, timers, biomes, colour);
     }
 
     /**

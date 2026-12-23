@@ -48,5 +48,13 @@
     [
       "bullfrog"
     ]
-  ]
+  ],
+  "colours": {
+    "component": "minecraft:frog/variant",
+    "values": [
+      "minecraft:temperate",
+      "minecraft:warm",
+      "minecraft:cold"
+    ]
+  }
 }

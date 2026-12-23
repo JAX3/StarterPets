@@ -49,5 +49,15 @@
       "macaw",
       "storm_parrot"
     ]
-  ]
+  ],
+  "colours": {
+    "component": "minecraft:parrot/variant",
+    "values": [
+      "red_blue",
+      "blue",
+      "green",
+      "yellow_blue",
+      "gray"
+    ]
+  }
 }

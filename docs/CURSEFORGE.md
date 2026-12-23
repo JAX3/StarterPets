@@ -10,7 +10,7 @@ Companions are the vanilla mobs you already know, so they look and sound like th
 
 ## Choose your starter
 
-The starter screen opens the first time you join. Each of the 10 starters turns in a preview, with its star ratings, its abilities and how it can evolve. Give it a name and choose. You only get one, and it's yours for good.
+The starter screen opens the first time you join. Each of the 10 starters turns in a preview, with its star ratings, its abilities and how it can evolve. Pick its colour (wolves come in 9 coats, cats in 11), give it a name and choose. You only get one, and it's yours for good.
 
 ![The starter screen with the Wolf selected](https://raw.githubusercontent.com/JAX3/StarterPets/main/docs/screenshots/starter_screen.png)
 

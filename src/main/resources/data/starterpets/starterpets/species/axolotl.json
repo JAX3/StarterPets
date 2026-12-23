@@ -54,5 +54,15 @@
       "leucistic_axolotl",
       "axolotl_sage"
     ]
-  ]
+  ],
+  "colours": {
+    "component": "minecraft:axolotl/variant",
+    "values": [
+      "lucy",
+      "wild",
+      "gold",
+      "cyan",
+      "blue"
+    ]
+  }
 }

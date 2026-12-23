@@ -206,7 +206,7 @@ public final class CompanionScreen extends Screen {
             Entity e = mc.level.getEntity(v.entityId());
             if (e instanceof LivingEntity living) shown = living;
         }
-        if (shown == null && species != null) shown = UiParts.preview(species.entity());
+        if (shown == null && species != null) shown = UiParts.preview(species, data.colour);
         if (shown != null) UiParts.entity(g, shown, px, y + 18, px + PREVIEW_W, y + HEIGHT - 70, a);
         Component status = Component.translatable("starterpets.status." + v.status().name().toLowerCase(java.util.Locale.ROOT));
         if (v.status() == CompanionListPayload.Status.KNOCKED_OUT) {

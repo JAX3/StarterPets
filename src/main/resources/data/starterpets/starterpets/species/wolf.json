@@ -55,5 +55,19 @@
       "dire_wolf",
       "guardian_wolf"
     ]
-  ]
+  ],
+  "colours": {
+    "component": "minecraft:wolf/variant",
+    "values": [
+      "minecraft:pale",
+      "minecraft:woods",
+      "minecraft:ashen",
+      "minecraft:black",
+      "minecraft:chestnut",
+      "minecraft:rusty",
+      "minecraft:spotted",
+      "minecraft:striped",
+      "minecraft:snowy"
+    ]
+  }
 }

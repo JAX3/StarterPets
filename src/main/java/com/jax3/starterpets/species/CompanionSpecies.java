@@ -30,11 +30,12 @@ import net.minecraft.world.item.ItemStack;
  * @param active          the ability its owner triggers with the ability key
  * @param cooldown        seconds between uses of the active ability, before level and friendship shorten it
  * @param evolutions      evolution paths, each a list of stages (shown now; evolving comes in a later version)
+ * @param colours         the coats a player can pick for it on the starter screen, if its mob has any
  */
 public record CompanionSpecies(EntityType<?> entity, boolean starter, int order, String speciality, Ratings ratings,
                                List<Item> foods, List<Item> favouriteFoods, Map<String, Double> perLevel,
                                List<Ability> passives, Optional<Ability> active, int cooldown,
-                               List<List<String>> evolutions) {
+                               List<List<String>> evolutions, Optional<Colours> colours) {
     public static final Codec<CompanionSpecies> CODEC = RecordCodecBuilder.create(i -> i.group(
             BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("entity").forGetter(CompanionSpecies::entity),
             Codec.BOOL.optionalFieldOf("starter", false).forGetter(CompanionSpecies::starter),
@@ -47,7 +48,8 @@ public record CompanionSpecies(EntityType<?> entity, boolean starter, int order,
             Ability.CODEC.listOf().optionalFieldOf("passives", List.of()).forGetter(CompanionSpecies::passives),
             Ability.CODEC.optionalFieldOf("active").forGetter(CompanionSpecies::active),
             Codec.intRange(1, 3600).optionalFieldOf("cooldown", 60).forGetter(CompanionSpecies::cooldown),
-            Codec.STRING.listOf().listOf().optionalFieldOf("evolutions", List.of()).forGetter(CompanionSpecies::evolutions)
+            Codec.STRING.listOf().listOf().optionalFieldOf("evolutions", List.of()).forGetter(CompanionSpecies::evolutions),
+            Colours.CODEC.optionalFieldOf("colours").forGetter(CompanionSpecies::colours)
     ).apply(i, CompanionSpecies::new));
 
     /** A species with its id, for sending to clients. */
@@ -66,6 +68,29 @@ public record CompanionSpecies(EntityType<?> entity, boolean starter, int order,
     /** Translation key of an evolution stage's name. */
     public static String evolutionKey(String stage) {
         return "starterpets.evolution." + stage;
+    }
+
+    /** The colours a player can pick, the first one shown first; empty when its mob comes in one colour. */
+    public List<String> colourValues() {
+        return colours.map(Colours::values).orElse(List.of());
+    }
+
+    /** Translation key of a colour's name: {@code starterpets.colour.<species>.<colour>} (the colour without its namespace). */
+    public static String colourKey(Identifier species, String colour) {
+        int colon = colour.indexOf(':');
+        return "starterpets.colour." + species.getPath() + "." + (colon >= 0 ? colour.substring(colon + 1) : colour);
+    }
+
+    /**
+     * The coats a player can pick: a data component of the mob ({@code minecraft:wolf/variant},
+     * {@code minecraft:fox/variant}...) and the values it can take, written as that component writes them
+     * ({@code minecraft:black} for a wolf, {@code snow} for a fox). Applied with {@link SpeciesColours}.
+     */
+    public record Colours(Identifier component, List<String> values) {
+        public static final Codec<Colours> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Identifier.CODEC.fieldOf("component").forGetter(Colours::component),
+                Codec.STRING.listOf().fieldOf("values").forGetter(Colours::values)
+        ).apply(i, Colours::new));
     }
 
     public boolean eats(ItemStack stack) {

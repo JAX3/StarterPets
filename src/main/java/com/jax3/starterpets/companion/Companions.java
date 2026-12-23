@@ -4,6 +4,7 @@ import com.jax3.starterpets.StarterPets;
 import com.jax3.starterpets.config.ModConfigs;
 import com.jax3.starterpets.registry.ModAttachments;
 import com.jax3.starterpets.species.CompanionSpecies;
+import com.jax3.starterpets.species.SpeciesColours;
 import com.jax3.starterpets.species.SpeciesRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,11 +124,19 @@ public final class Companions {
 
     /** Why a claim was refused, or null when it worked. */
     public static @Nullable Component claimStarter(ServerPlayer player, Identifier speciesId, String name) {
+        return claimStarter(player, speciesId, name, "");
+    }
+
+    /**
+     * Why a claim was refused, or null when it worked. {@code colour}: the coat picked on the starter screen, one of the
+     * species' colours; anything else (or empty) leaves it the colour its mob is born with.
+     */
+    public static @Nullable Component claimStarter(ServerPlayer player, Identifier speciesId, String name, String colour) {
         PlayerCompanions records = records(player);
         if (records.claimed) return Component.translatable("starterpets.message.already_claimed");
         Optional<CompanionSpecies> species = SpeciesRegistry.server().get(speciesId);
         if (species.isEmpty() || !species.get().starter()) return Component.translatable("starterpets.message.not_a_starter");
-        Mob mob = create(player, speciesId, species.get(), cleanName(name, speciesId));
+        Mob mob = create(player, speciesId, species.get(), cleanName(name, speciesId), colour);
         if (mob == null) return Component.translatable("starterpets.message.cannot_spawn");
         records.claimed = true;
         saveRecords(player, records);
@@ -148,6 +157,11 @@ public final class Companions {
 
     /** Makes a new companion of {@code species} for {@code player}, next to them, and records it. */
     public static @Nullable Mob create(ServerPlayer player, Identifier speciesId, CompanionSpecies species, String name) {
+        return create(player, speciesId, species, name, "");
+    }
+
+    /** As {@link #create(ServerPlayer, Identifier, CompanionSpecies, String)}, in the coat {@code colour} if the species offers it. */
+    public static @Nullable Mob create(ServerPlayer player, Identifier speciesId, CompanionSpecies species, String name, String colour) {
         ServerLevel level = player.level();
         Entity entity = species.entity().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (!(entity instanceof Mob mob)) {
@@ -158,9 +172,12 @@ public final class Companions {
         mob.snapTo(at.x, at.y, at.z, player.getYRot() + 180, 0);
         net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
         if (mob instanceof net.minecraft.world.entity.AgeableMob ageable) ageable.setAge(0);
+        // After the spawn rules, which pick a coat for the biome or at random.
+        boolean coloured = SpeciesColours.apply(mob, species, colour);
         Item favourite = species.favouriteFoods().isEmpty() ? null
                 : species.favouriteFoods().get(level.getRandom().nextInt(species.favouriteFoods().size()));
         CompanionData data = CompanionData.create(player.getUUID(), speciesId, name, Personality.random(level.getRandom()), favourite, 20);
+        if (coloured) data.colour = colour;
         mob.setData(ModAttachments.COMPANION, data);
         CompanionBehaviour.makeCompanion(mob, player, data);
         // Recorded before it joins the world: a companion that joins without a record is treated as released.
@@ -259,6 +276,8 @@ public final class Companions {
             Entity entity = species.get().entity().create(level, EntitySpawnReason.MOB_SUMMONED);
             if (!(entity instanceof Mob m)) return null;
             mob = m;
+            // Made afresh, with no saved copy: give it back the coat its owner picked.
+            SpeciesColours.apply(mob, species.get(), entry.data.colour);
         }
         mob.setUUID(entry.uuid);
         Vec3 at = spotNear(owner);

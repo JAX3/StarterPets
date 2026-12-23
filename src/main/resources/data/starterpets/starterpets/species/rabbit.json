@@ -54,5 +54,16 @@
     [
       "jackalope"
     ]
-  ]
+  ],
+  "colours": {
+    "component": "minecraft:rabbit/variant",
+    "values": [
+      "brown",
+      "white",
+      "black",
+      "white_splotched",
+      "gold",
+      "salt"
+    ]
+  }
 }

@@ -1,5 +1,7 @@
 package com.jax3.starterpets.client.screen;
 
+import com.jax3.starterpets.species.CompanionSpecies;
+import com.jax3.starterpets.species.SpeciesColours;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,8 @@ final class UiParts {
 
     /** Client-side mobs for previews, one per type, kept until the world changes. */
     private static final Map<EntityType<?>, LivingEntity> PREVIEWS = new HashMap<>();
+    /** The colour each preview mob was last given, so it's only set again when it changes. */
+    private static final Map<LivingEntity, String> PREVIEW_COLOURS = new HashMap<>();
     private static Object previewLevel;
     /** Ids for preview mobs: negative, so they never match a real entity. */
     private static int nextPreviewId = -1000;
@@ -76,6 +80,7 @@ final class UiParts {
         if (mc.level == null) return null;
         if (previewLevel != mc.level) {
             PREVIEWS.clear();
+            PREVIEW_COLOURS.clear();
             previewLevel = mc.level;
         }
         return PREVIEWS.computeIfAbsent(type, t -> {
@@ -84,6 +89,18 @@ final class UiParts {
             living.setId(nextPreviewId--); // never added to the level, but rendering reads the id
             return living;
         });
+    }
+
+    /**
+     * A preview mob of the species in {@code colour}: one of its colours, or anything else for its first one (the mob's
+     * own default when it has none).
+     */
+    static @Nullable LivingEntity preview(CompanionSpecies species, String colour) {
+        LivingEntity entity = preview(species.entity());
+        if (entity == null || species.colourValues().isEmpty()) return entity;
+        String wanted = SpeciesColours.offers(species, colour) ? colour : species.colourValues().getFirst();
+        if (!wanted.equals(PREVIEW_COLOURS.get(entity)) && SpeciesColours.apply(entity, species, wanted)) PREVIEW_COLOURS.put(entity, wanted);
+        return entity;
     }
 
     /** Ticks the preview mobs so their idle animations play. */
