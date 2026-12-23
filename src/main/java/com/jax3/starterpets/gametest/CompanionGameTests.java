@@ -343,6 +343,12 @@ public final class CompanionGameTests {
         var bad = CompanionSpecies.Colours.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
                 JsonParser.parseString("{\"values\": [\"a\", \"b\"], \"tints\": [\"#FFFFFF\"]}"));
         check(h, bad.error().isPresent(), "Colours with a tint missing were accepted");
+        var tooLight = CompanionSpecies.Colours.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                JsonParser.parseString("{\"values\": [\"a\"], \"tints\": [\"#FFFFFF\"], \"lighten\": 2}"));
+        check(h, tooLight.error().isPresent(), "A lighten over 1 was accepted");
+        // The Turtle is dark, so its greyscale copy is lightened; the Bee and Allay are bright enough as they are.
+        check(h, species(h, "turtle").colours().orElseThrow().lighten() > 0 && species(h, "bee").colours().orElseThrow().lighten() == 0,
+                "Turtle not lightened, or Bee lightened");
         h.succeed();
     }
 

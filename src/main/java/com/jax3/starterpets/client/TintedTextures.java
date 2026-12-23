@@ -13,19 +13,21 @@ import net.minecraft.util.ARGB;
 /**
  * Greyscale copies of mob textures, made the first time a tinted companion is drawn, so its tint ({@link CompanionTint})
  * becomes its colour instead of shading the colours it already has. Each copy is stretched so its brightest pixel is
- * white, keeping tints bright on darker mobs such as the Turtle.
+ * white, then lightened by its species' {@code lighten} (a gamma below 1, which lifts the darks and mids without
+ * washing out the brightest pixels), so pale tints still look pale on a dark mob such as the Turtle.
  */
 public final class TintedTextures {
-    private static final Map<Identifier, Identifier> GREY = new HashMap<>();
+    private static final Map<String, Identifier> GREY = new HashMap<>();
 
     private TintedTextures() {}
 
-    /** The greyscale copy of {@code texture}, or {@code texture} itself if it can't be read. */
-    public static Identifier grey(Identifier texture) {
-        return GREY.computeIfAbsent(texture, TintedTextures::make);
+    /** The greyscale copy of {@code texture} lightened by {@code lighten} (0 to 1), or {@code texture} if it can't be read. */
+    public static Identifier grey(Identifier texture, float lighten) {
+        int level = Math.round(Math.clamp(lighten, 0, 1) * 100);
+        return GREY.computeIfAbsent(texture + "@" + level, k -> make(texture, level));
     }
 
-    private static Identifier make(Identifier texture) {
+    private static Identifier make(Identifier texture, int level) {
         Minecraft mc = Minecraft.getInstance();
         try (InputStream in = mc.getResourceManager().open(texture)) {
             NativeImage image = NativeImage.read(in);
@@ -36,14 +38,16 @@ public final class TintedTextures {
                     if (ARGB.alpha(c) > 0) brightest = Math.max(brightest, luma(c));
                 }
             }
+            double gamma = 1 / (1 + 1.5 * level / 100.0);
             for (int y = 0; y < image.getHeight(); y++) {
                 for (int x = 0; x < image.getWidth(); x++) {
                     int c = image.getPixel(x, y);
-                    int l = Math.min(255, luma(c) * 255 / brightest);
+                    double v = Math.min(1, (double) luma(c) / brightest);
+                    int l = (int) Math.round(255 * Math.pow(v, gamma));
                     image.setPixel(x, y, ARGB.color(ARGB.alpha(c), l, l, l));
                 }
             }
-            Identifier grey = StarterPets.id("tinted/" + texture.getNamespace() + "/" + texture.getPath());
+            Identifier grey = StarterPets.id("tinted/" + texture.getNamespace() + "/" + texture.getPath().replace(".png", "") + "_" + level + ".png");
             mc.getTextureManager().register(grey, new DynamicTexture(grey::toString, image));
             return grey;
         } catch (Exception e) {

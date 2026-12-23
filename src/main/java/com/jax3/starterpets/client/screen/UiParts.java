@@ -102,7 +102,7 @@ final class UiParts {
         String wanted = SpeciesColours.offers(species, colour) ? colour : species.colourValues().getFirst();
         if (!wanted.equals(PREVIEW_COLOURS.get(entity)) && SpeciesColours.apply(entity, species, wanted)) {
             PREVIEW_COLOURS.put(entity, wanted);
-            CompanionTint.setPreview(entity, species.tint(wanted));
+            CompanionTint.setPreview(entity, species, wanted);
         }
         return entity;
     }

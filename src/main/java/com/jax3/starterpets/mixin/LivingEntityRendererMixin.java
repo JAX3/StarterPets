@@ -1,7 +1,6 @@
 package com.jax3.starterpets.mixin;
 
 import com.jax3.starterpets.client.CompanionTint;
-import com.jax3.starterpets.client.TintedTextures;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
@@ -19,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LivingEntityRendererMixin {
     @ModifyVariable(method = "getRenderType", at = @At("STORE"), ordinal = 0)
     private Identifier starterpets$greyTexture(Identifier texture, LivingEntityRenderState state) {
-        return state.getRenderData(CompanionTint.TINT) != null ? TintedTextures.grey(texture) : texture;
+        return CompanionTint.texture(state, texture);
     }
 
     @Inject(method = "getModelTint", at = @At("RETURN"), cancellable = true)

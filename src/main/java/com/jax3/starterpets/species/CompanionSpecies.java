@@ -94,9 +94,10 @@ public record CompanionSpecies(EntityType<?> entity, boolean starter, int order,
      * ({@code minecraft:wolf/variant}, {@code minecraft:fox/variant}...) and the values it can take, written as that
      * component writes them ({@code minecraft:black} for a wolf, {@code snow} for a fox). Tints, for a mob that comes in
      * one coat: names for {@code values} and a {@code "#RRGGBB"} for each in {@code tints}: the mob is drawn from a
-     * greyscale copy of its texture in that colour ({@code "#FFFFFF"} leaves it as it is). Applied with {@link SpeciesColours}.
+     * greyscale copy of its texture in that colour ({@code "#FFFFFF"} leaves it as it is). {@code lighten} (0 to 1,
+     * default 0) brightens that copy first, for a dark mob whose pale tints would otherwise look grey (the Turtle). Applied with {@link SpeciesColours}.
      */
-    public record Colours(Optional<Identifier> component, List<String> values, List<Integer> tints) {
+    public record Colours(Optional<Identifier> component, List<String> values, List<Integer> tints, float lighten) {
         private static final Codec<Integer> HEX = Codec.STRING.comapFlatMap(s -> {
             if (!s.matches("#[0-9A-Fa-f]{6}")) return DataResult.error(() -> "Not a #RRGGBB colour: " + s);
             return DataResult.success(0xFF000000 | Integer.parseInt(s.substring(1), 16));
@@ -104,7 +105,8 @@ public record CompanionSpecies(EntityType<?> entity, boolean starter, int order,
         public static final Codec<Colours> CODEC = RecordCodecBuilder.<Colours>create(i -> i.group(
                 Identifier.CODEC.optionalFieldOf("component").forGetter(Colours::component),
                 Codec.STRING.listOf().fieldOf("values").forGetter(Colours::values),
-                HEX.listOf().optionalFieldOf("tints", List.of()).forGetter(Colours::tints)
+                HEX.listOf().optionalFieldOf("tints", List.of()).forGetter(Colours::tints),
+                Codec.floatRange(0, 1).optionalFieldOf("lighten", 0f).forGetter(Colours::lighten)
         ).apply(i, Colours::new)).validate(c -> {
             if (c.values().isEmpty()) return DataResult.error(() -> "No colours in values");
             if (c.component().isPresent() == !c.tints().isEmpty()) return DataResult.error(() -> "Give either a component or tints");

@@ -74,8 +74,9 @@ Each species is a JSON file in `data/<namespace>/starterpets/species/`: its mob,
 per-level bonuses, abilities (`aura`, `boost`, `collect`, `detect`, `grow`, `protect`), evolution paths and the colours
 it can be picked in (`colours`: either a data component of its mob, such as `minecraft:wolf/variant`, and the values
 it can take, or names in `values` with a `"#RRGGBB"` for each in `tints`, which draw the mob from a greyscale copy of
-its texture in that colour, `"#FFFFFF"` meaning its own look; each is named by `starterpets.colour.<species>.<value>`
-in the lang file). Add a file to
+its texture in that colour, `"#FFFFFF"` meaning its own look, plus an optional `lighten` from 0 to 1 that brightens
+that copy for a dark mob, as the Turtle's 0.8 does; each is named by `starterpets.colour.<species>.<value>` in the lang
+file). Add a file to
 add a companion, or override one of the built-in files in
 [`src/main/resources/data/starterpets/starterpets/species`](src/main/resources/data/starterpets/starterpets/species) to
 change it. NeoForge load conditions work, and `/reload` picks up changes.
