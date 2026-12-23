@@ -66,11 +66,17 @@ public final class Abilities {
 
     static void tickPassives(Mob mob, CompanionData data, CompanionSpecies species, ServerPlayer owner, ServerLevel level) {
         long time = level.getGameTime();
+        // Collect runs on its own interval (the Allay's is quicker than once a second); the rest once a second.
+        for (Ability ability : species.passives()) {
+            if (ability.type() == Ability.Type.COLLECT && time % ability.interval() == mob.getId() % ability.interval()) {
+                collect(mob, owner, level, range(ability, data), ability.stacks());
+            }
+        }
         if (time % 20 != mob.getId() % 20) return;
         for (Ability ability : species.passives()) {
             switch (ability.type()) {
                 case AURA -> aura(mob, data, ability, owner);
-                case COLLECT -> collect(mob, owner, level, range(ability, data), 4);
+                case COLLECT -> { } // above, on its own interval
                 case DETECT -> warn(mob, data, ability, owner, level);
                 case GROW -> {
                     if (time % 100 == mob.getId() % 100 && level.getRandom().nextInt(2) == 0) grow(mob, level, range(ability, data), 1);

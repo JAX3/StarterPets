@@ -20,9 +20,11 @@ import net.minecraft.world.effect.MobEffect;
  * @param target    what detect looks for, or what grow grows
  * @param condition when an aura applies
  * @param allies    whether a boost also reaches the owner's other companions and tamed animals nearby
+ * @param interval  ticks between a passive collect's pickups (1 to 200; default 20, once a second)
+ * @param stacks    stacks a passive collect picks up each time (default 4)
  */
 public record Ability(Type type, String name, List<EffectEntry> effects, int duration, double range, Target target,
-                      Condition condition, boolean allies) {
+                      Condition condition, boolean allies, int interval, int stacks) {
     public static final Codec<Ability> CODEC = RecordCodecBuilder.create(i -> i.group(
             Type.CODEC.fieldOf("type").forGetter(Ability::type),
             Codec.STRING.fieldOf("name").forGetter(Ability::name),
@@ -31,7 +33,9 @@ public record Ability(Type type, String name, List<EffectEntry> effects, int dur
             Codec.doubleRange(0, 64).optionalFieldOf("range", 8.0).forGetter(Ability::range),
             Target.CODEC.optionalFieldOf("target", Target.HOSTILE).forGetter(Ability::target),
             Condition.CODEC.optionalFieldOf("condition", Condition.ALWAYS).forGetter(Ability::condition),
-            Codec.BOOL.optionalFieldOf("allies", false).forGetter(Ability::allies)
+            Codec.BOOL.optionalFieldOf("allies", false).forGetter(Ability::allies),
+            Codec.intRange(1, 200).optionalFieldOf("interval", 20).forGetter(Ability::interval),
+            Codec.intRange(1, 64).optionalFieldOf("stacks", 4).forGetter(Ability::stacks)
     ).apply(i, Ability::new));
 
     /** An effect and its level (0 is level I). */

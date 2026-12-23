@@ -81,6 +81,7 @@ public final class CompanionGameTests {
         TESTS.put("boost_ability", CompanionGameTests::boostAbility);
         TESTS.put("aura_passive", CompanionGameTests::auraPassive);
         TESTS.put("collect_passive", CompanionGameTests::collectPassive);
+        TESTS.put("allay_collects_fast", CompanionGameTests::allayCollectsFast);
         TESTS.put("grow_ability", CompanionGameTests::growAbility);
         TESTS.put("detect_ability", CompanionGameTests::detectAbility);
         TESTS.put("feeding_builds_friendship", CompanionGameTests::feedingBuildsFriendship);
@@ -397,6 +398,37 @@ public final class CompanionGameTests {
         item.setPickUpDelay(0);
         h.getLevel().addFreshEntity(item);
         h.succeedWhen(() -> check(h, owner.getInventory().countItem(Items.DIAMOND) == 2, "Fox didn't bring the diamonds"));
+    }
+
+    /** The Allay's Helping Hands reaches further than the Fox's and takes a pile of drops at once, within a second. */
+    private static void allayCollectsFast(GameTestHelper h) {
+        ServerPlayer owner = owner(h, new BlockPos(1, 1, 1));
+        Mob allay = claim(h, owner, "allay");
+        CompanionBehaviour.command(allay, Mode.STAY);
+        Ability hands = species(h, "allay").passives().getFirst();
+        check(h, hands.interval() == 5 && hands.stacks() == 16 && hands.range() == 12, "Helping Hands settings: " + hands);
+        Ability fingers = species(h, "fox").passives().getFirst();
+        check(h, fingers.interval() == 20 && fingers.stacks() == 4, "The Fox's Light Fingers changed: " + fingers);
+        // Twelve different stacks on the far corner of the platform: three times the Fox's four a pickup, all in a
+        // second (the Fox would take three).
+        List<net.minecraft.world.item.Item> kinds = List.of(Items.DIAMOND, Items.EMERALD, Items.GOLD_INGOT, Items.IRON_INGOT,
+                Items.COAL, Items.REDSTONE, Items.LAPIS_LAZULI, Items.QUARTZ, Items.COPPER_INGOT, Items.AMETHYST_SHARD,
+                Items.FLINT, Items.BONE);
+        for (int i = 0; i < kinds.size(); i++) {
+            Vec3 corner = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 1, 5)));
+            ItemEntity item = new ItemEntity(h.getLevel(), corner.x + (i % 3) * 0.2, corner.y, corner.z + (i / 3) * 0.2,
+                    new ItemStack(kinds.get(i)));
+            item.setPickUpDelay(0);
+            item.setDeltaMovement(Vec3.ZERO);
+            h.getLevel().addFreshEntity(item);
+        }
+        allay.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 1, 1))));
+        long start = h.getLevel().getGameTime();
+        h.succeedWhen(() -> {
+            boolean all = kinds.stream().allMatch(k -> owner.getInventory().countItem(k) == 1);
+            check(h, all, "Allay hasn't brought all twelve yet");
+            check(h, h.getLevel().getGameTime() - start <= 20, "Took longer than a second");
+        });
     }
 
     private static void growAbility(GameTestHelper h) {

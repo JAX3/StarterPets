@@ -24,7 +24,9 @@
     {
       "type": "collect",
       "name": "starterpets.ability.helping_hands",
-      "range": 8
+      "range": 12,
+      "interval": 5,
+      "stacks": 16
     }
   ],
   "active": {
