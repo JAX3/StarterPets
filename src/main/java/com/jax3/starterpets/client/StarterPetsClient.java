@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Client-only entry point: key bindings and the config screen. Never loaded on a dedicated server. */
+/** Client-only entry point: key bindings, the config screen and companion tints. Never loaded on a dedicated server. */
 @Mod(value = StarterPets.MOD_ID, dist = Dist.CLIENT)
 public final class StarterPetsClient {
     public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(StarterPets.id("companions"));
@@ -41,6 +41,7 @@ public final class StarterPetsClient {
             event.register(OPEN);
             event.register(ABILITY);
         });
+        modBus.addListener(CompanionTint::register);
         NeoForge.EVENT_BUS.addListener(StarterPetsClient::onTick);
         if (!net.neoforged.fml.loading.FMLEnvironment.isProduction() && Boolean.getBoolean("starterpets.screenCheck")) {
             StarterPets.devOnly("gametest.ScreenCheck", "register", null, null);

@@ -44,5 +44,23 @@
       "worker_bee",
       "queen_bee"
     ]
-  ]
+  ],
+  "colours": {
+    "values": [
+      "natural",
+      "rose",
+      "sky",
+      "mint",
+      "violet",
+      "ember"
+    ],
+    "tints": [
+      "#FFFFFF",
+      "#FF8FB8",
+      "#8FCBFF",
+      "#8FFFB4",
+      "#B48CFF",
+      "#FF7A4A"
+    ]
+  }
 }

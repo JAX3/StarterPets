@@ -3,12 +3,14 @@ package com.jax3.starterpets.gametest;
 import com.jax3.starterpets.StarterPets;
 import com.jax3.starterpets.client.screen.CompanionScreen;
 import com.jax3.starterpets.client.screen.StarterScreen;
+import com.jax3.starterpets.companion.CompanionBehaviour;
 import com.jax3.starterpets.companion.Companions;
 import com.jax3.starterpets.companion.KnockOut;
 import com.jax3.starterpets.compat.McClient;
 import com.jax3.starterpets.compat.McTest;
 import com.jax3.starterpets.network.ClaimStarterPayload;
 import com.jax3.starterpets.network.RequestCompanionsPayload;
+import com.jax3.starterpets.species.SpeciesRegistry;
 import java.io.IOException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -92,6 +94,19 @@ public final class ScreenCheck {
                 ClientPacketDistributor.sendToServer(new ClaimStarterPayload(StarterPets.id("wolf"), "Rex", "minecraft:black"));
                 McClient.setScreen(mc, null);
             }
+            // A violet bee beside it (past the one-starter rule), to see a tint drawn in the world.
+            case 345 -> server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                SpeciesRegistry.server().get(StarterPets.id("bee")).ifPresent(bee -> {
+                    Mob mob = Companions.create(player, StarterPets.id("bee"), bee, "Buzz", "violet");
+                    if (mob != null) {
+                        var look = player.getLookAngle().multiply(1, 0, 1).normalize();
+                        mob.snapTo(player.getX() + look.x * 3 - look.z, player.getY() + 1.4, player.getZ() + look.z * 3 + look.x,
+                                player.getYRot() + 180, 0);
+                        CompanionBehaviour.command(mob, com.jax3.starterpets.companion.Mode.STAY);
+                    }
+                });
+            });
             case 400 -> shot(mc, "claimed");
             case 405 -> ClientPacketDistributor.sendToServer(new RequestCompanionsPayload(true));
             case 450 -> {

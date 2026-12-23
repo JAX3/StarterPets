@@ -1,5 +1,6 @@
 package com.jax3.starterpets.client.screen;
 
+import com.jax3.starterpets.client.CompanionTint;
 import com.jax3.starterpets.species.CompanionSpecies;
 import com.jax3.starterpets.species.SpeciesColours;
 import java.util.HashMap;
@@ -99,7 +100,10 @@ final class UiParts {
         LivingEntity entity = preview(species.entity());
         if (entity == null || species.colourValues().isEmpty()) return entity;
         String wanted = SpeciesColours.offers(species, colour) ? colour : species.colourValues().getFirst();
-        if (!wanted.equals(PREVIEW_COLOURS.get(entity)) && SpeciesColours.apply(entity, species, wanted)) PREVIEW_COLOURS.put(entity, wanted);
+        if (!wanted.equals(PREVIEW_COLOURS.get(entity)) && SpeciesColours.apply(entity, species, wanted)) {
+            PREVIEW_COLOURS.put(entity, wanted);
+            CompanionTint.setPreview(entity, species.tint(wanted));
+        }
         return entity;
     }
 

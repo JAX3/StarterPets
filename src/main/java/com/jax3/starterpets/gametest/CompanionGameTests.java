@@ -303,13 +303,18 @@ public final class CompanionGameTests {
         });
     }
 
-    /** Seven starters come in several colours, every one a real coat; claiming in one gives the mob that coat. */
+    /**
+     * Every starter comes in several colours: seven in real coats, the Bee, Turtle and Allay in tints. Claiming in one
+     * gives the mob that coat, or records the tint.
+     */
     private static void starterColours(GameTestHelper h) {
-        List<String> coloured = List.of("wolf", "cat", "fox", "rabbit", "axolotl", "parrot", "frog");
+        List<String> tinted = List.of("bee", "turtle", "allay");
         for (Identifier id : SpeciesRegistry.server().starters()) {
             CompanionSpecies s = SpeciesRegistry.server().get(id).orElseThrow();
-            check(h, coloured.contains(id.getPath()) == s.colourValues().size() > 1, id + " colours: " + s.colourValues());
+            check(h, s.colourValues().size() > 1, id + " colours: " + s.colourValues());
+            check(h, tinted.contains(id.getPath()) == s.colours().orElseThrow().component().isEmpty(), id + " is tinted or not wrongly");
             check(h, SpeciesColours.allValid(s, h.getLevel().registryAccess()), id + " has a colour its mob doesn't: " + s.colourValues());
+            if (tinted.contains(id.getPath())) check(h, s.tint(s.colourValues().getFirst()) == 0xFFFFFFFF, id + "'s first tint isn't its own look");
         }
         check(h, species(h, "wolf").colourValues().size() == 9 && species(h, "cat").colourValues().size() == 11, "Wolf or cat coats missing");
         // A black wolf.
@@ -328,6 +333,16 @@ public final class CompanionGameTests {
         check(h, Companions.claimStarter(third, StarterPets.id("cat"), "", "minecraft:pale") == null, "Claim refused over a bad colour");
         Mob cat = Companions.find(h.getLevel().getServer(), Companions.records(third).entries().get(0).uuid);
         check(h, cat != null && Companions.data(cat).colour.isEmpty(), "A colour it doesn't come in was recorded");
+        // A rose bee: nothing changes on the mob, the tint is kept for the client to draw.
+        ServerPlayer fourth = owner(h, new BlockPos(2, 1, 6));
+        check(h, Companions.claimStarter(fourth, StarterPets.id("bee"), "", "rose") == null, "Rose bee refused");
+        Mob bee = Companions.find(h.getLevel().getServer(), Companions.records(fourth).entries().get(0).uuid);
+        check(h, bee != null && Companions.data(bee).colour.equals("rose"), "Tint not recorded");
+        check(h, species(h, "bee").tint("rose") == 0xFFFF8FB8 && species(h, "bee").tint("nope") == -1, "Wrong tint");
+        // Colours must be a component or tints, one tint each.
+        var bad = CompanionSpecies.Colours.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                JsonParser.parseString("{\"values\": [\"a\", \"b\"], \"tints\": [\"#FFFFFF\"]}"));
+        check(h, bad.error().isPresent(), "Colours with a tint missing were accepted");
         h.succeed();
     }
 

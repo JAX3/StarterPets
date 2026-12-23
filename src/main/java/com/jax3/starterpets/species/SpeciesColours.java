@@ -12,7 +12,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Gives a companion the coat its owner picked ({@link CompanionSpecies.Colours}): sets the mob's variant component, as
- * a spawn egg with that component would. Works on both sides (the starter screen's preview uses it too).
+ * a spawn egg with that component would. Works on both sides (the starter screen's preview uses it too). A tint
+ * changes nothing on the mob: it's kept in the companion's data, and the client draws it from there.
  */
 public final class SpeciesColours {
     private SpeciesColours() {}
@@ -25,7 +26,8 @@ public final class SpeciesColours {
     /** Gives {@code entity} the colour; false (and nothing changes) if the species doesn't offer it or it can't be read. */
     public static boolean apply(Entity entity, CompanionSpecies species, String colour) {
         if (!offers(species, colour)) return false;
-        Identifier componentId = species.colours().orElseThrow().component();
+        if (species.colours().orElseThrow().component().isEmpty()) return true; // a tint: nothing to set
+        Identifier componentId = species.colours().orElseThrow().component().get();
         DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(componentId);
         Object value = parse(type, colour, entity.level().registryAccess());
         if (type == null || value == null) return false;
@@ -42,7 +44,8 @@ public final class SpeciesColours {
     /** Whether every colour of the species stands for a value of its component (for the GameTests). */
     public static boolean allValid(CompanionSpecies species, HolderLookup.Provider registries) {
         if (species.colours().isEmpty()) return true;
-        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(species.colours().get().component());
+        if (species.colours().get().component().isEmpty()) return species.colours().get().tints().size() == species.colourValues().size();
+        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(species.colours().get().component().get());
         for (String colour : species.colourValues()) {
             if (parse(type, colour, registries) == null) return false;
         }

@@ -54,5 +54,23 @@
       "sea_turtle",
       "ancient_tortoise"
     ]
-  ]
+  ],
+  "colours": {
+    "values": [
+      "natural",
+      "sea",
+      "sand",
+      "coral",
+      "pearl",
+      "midnight"
+    ],
+    "tints": [
+      "#FFFFFF",
+      "#6FC8FF",
+      "#F0D898",
+      "#FF8C78",
+      "#F2EEE6",
+      "#6E78C8"
+    ]
+  }
 }

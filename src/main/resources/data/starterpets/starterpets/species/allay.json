@@ -38,5 +38,23 @@
       "sprite",
       "wisp"
     ]
-  ]
+  ],
+  "colours": {
+    "values": [
+      "natural",
+      "rose",
+      "violet",
+      "mint",
+      "sun",
+      "ember"
+    ],
+    "tints": [
+      "#FFFFFF",
+      "#FF9ACD",
+      "#C58CFF",
+      "#8CFFC0",
+      "#FFE070",
+      "#FF8A5C"
+    ]
+  }
 }

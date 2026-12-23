@@ -1,6 +1,7 @@
 package com.jax3.starterpets.species;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
@@ -81,16 +82,37 @@ public record CompanionSpecies(EntityType<?> entity, boolean starter, int order,
         return "starterpets.colour." + species.getPath() + "." + (colon >= 0 ? colour.substring(colon + 1) : colour);
     }
 
+    /** The tint the colour gives its model ({@code 0xFFRRGGBB}), or -1 (none) for a coat or a colour it doesn't offer. */
+    public int tint(String colour) {
+        if (colours.isEmpty() || colours.get().tints().isEmpty()) return -1;
+        int index = colours.get().values().indexOf(colour);
+        return index < 0 ? -1 : colours.get().tints().get(index);
+    }
+
     /**
-     * The coats a player can pick: a data component of the mob ({@code minecraft:wolf/variant},
-     * {@code minecraft:fox/variant}...) and the values it can take, written as that component writes them
-     * ({@code minecraft:black} for a wolf, {@code snow} for a fox). Applied with {@link SpeciesColours}.
+     * The colours a player can pick, one of two kinds. Coats: a data component of the mob
+     * ({@code minecraft:wolf/variant}, {@code minecraft:fox/variant}...) and the values it can take, written as that
+     * component writes them ({@code minecraft:black} for a wolf, {@code snow} for a fox). Tints, for a mob that comes in
+     * one coat: names for {@code values} and a {@code "#RRGGBB"} for each in {@code tints}: the mob is drawn from a
+     * greyscale copy of its texture in that colour ({@code "#FFFFFF"} leaves it as it is). Applied with {@link SpeciesColours}.
      */
-    public record Colours(Identifier component, List<String> values) {
-        public static final Codec<Colours> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Identifier.CODEC.fieldOf("component").forGetter(Colours::component),
-                Codec.STRING.listOf().fieldOf("values").forGetter(Colours::values)
-        ).apply(i, Colours::new));
+    public record Colours(Optional<Identifier> component, List<String> values, List<Integer> tints) {
+        private static final Codec<Integer> HEX = Codec.STRING.comapFlatMap(s -> {
+            if (!s.matches("#[0-9A-Fa-f]{6}")) return DataResult.error(() -> "Not a #RRGGBB colour: " + s);
+            return DataResult.success(0xFF000000 | Integer.parseInt(s.substring(1), 16));
+        }, c -> String.format(java.util.Locale.ROOT, "#%06X", c & 0xFFFFFF));
+        public static final Codec<Colours> CODEC = RecordCodecBuilder.<Colours>create(i -> i.group(
+                Identifier.CODEC.optionalFieldOf("component").forGetter(Colours::component),
+                Codec.STRING.listOf().fieldOf("values").forGetter(Colours::values),
+                HEX.listOf().optionalFieldOf("tints", List.of()).forGetter(Colours::tints)
+        ).apply(i, Colours::new)).validate(c -> {
+            if (c.values().isEmpty()) return DataResult.error(() -> "No colours in values");
+            if (c.component().isPresent() == !c.tints().isEmpty()) return DataResult.error(() -> "Give either a component or tints");
+            if (!c.tints().isEmpty() && c.tints().size() != c.values().size()) {
+                return DataResult.error(() -> c.values().size() + " colours but " + c.tints().size() + " tints");
+            }
+            return DataResult.success(c);
+        });
     }
 
     public boolean eats(ItemStack stack) {
