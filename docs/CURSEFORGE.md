@@ -25,7 +25,7 @@ The starter screen opens the first time you join. Each of the 10 starters turns 
 | Bee | **Pollinate**: grows crops near it now and then | **Bloom**: grows the crops around it |
 | Turtle | **Shell Guard**: Resistance while you sneak near it | **Hard Shell**: Resistance II for you and your pets |
 | Frog | **Leap**: you jump higher near it | **Slime Sense**: slimes nearby glow |
-| Allay | **Helping Hands**: snaps up items within 12 blocks for you, four times a second | **Sweep**: gathers every loose item nearby |
+| Allay | **Helping Hands**: flies to loose items within 24 blocks and snaps them up for you | **Sweep**: gathers every loose item nearby |
 
 ## Raise it
 

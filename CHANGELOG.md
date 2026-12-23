@@ -11,12 +11,14 @@ First milestone: the core companion loop.
 - Levels and experience (fights, new biomes, travel, feeding, abilities), with health and other bonuses per level.
 - Friendship from petting, feeding, favourite foods, sleeping nearby, exploring and protecting; 8 personalities.
 - One always-on and one active ability per starter (the V key). The Allay's Helping Hands is the keenest collector:
-  it reaches 12 blocks and takes up to 16 stacks four times a second (the Fox's Light Fingers: 6 blocks, 4 stacks a
-  second). A species' passive `collect` sets these with `range`, `interval` and `stacks`.
+  following you (or wandering) it flies to loose items within 24 blocks, and takes everything within 12 blocks of
+  it, up to 16 stacks four times a second. The Fox's Light Fingers stays put: 6 blocks, 4 stacks a second. A
+  species' passive `collect` sets these with `range`, `interval`, `stacks` and `seek`. Collectors leave items any
+  player threw, so a dropped trade or gift isn't snatched.
 - Knocked out instead of dying, revived by food or time; optional permanent death.
 - Companion screen (K): stats, orders, passive mode, ability, summon, store, rename.
 - `/starterpets` commands, a synced config, and species defined in data-pack JSON.
-- Builds for Minecraft 26.3, 26.2 and 26.1; 25 GameTests and 7 unit tests.
+- Builds for Minecraft 26.3, 26.2 and 26.1; 26 GameTests and 7 unit tests.
 
 ### Starter colours
 

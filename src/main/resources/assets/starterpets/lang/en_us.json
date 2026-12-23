@@ -12,7 +12,7 @@
   "starterpets.ability.hard_shell": "Hard Shell",
   "starterpets.ability.hard_shell.desc": "Gives you and your pets nearby Resistance II for 10 seconds.",
   "starterpets.ability.helping_hands": "Helping Hands",
-  "starterpets.ability.helping_hands.desc": "Snaps up items within 12 blocks of it, four times a second, and gives them to you.",
+  "starterpets.ability.helping_hands.desc": "Flies to loose items within 24 blocks of you and snaps up everything within 12 blocks of it, four times a second, for you.",
   "starterpets.ability.howl": "Howl",
   "starterpets.ability.howl.desc": "Gives you and your pets nearby Strength for 15 seconds.",
   "starterpets.ability.keen_eyes": "Keen Eyes",

@@ -17,4 +17,13 @@ public final class McTest {
     public static net.minecraft.world.level.levelgen.WorldDimensions testWorldDimensions(net.minecraft.core.HolderLookup.Provider registries) {
         return net.minecraft.world.level.levelgen.presets.WorldPresets.createTestWorldDimensions(registries);
     }
+
+    /**
+     * A required test's data, open to the sky when {@code skyAccess} (else it's roofed with barriers, as by default),
+     * with {@code padding} blocks of empty space kept round it.
+     */
+    public static <E> net.minecraft.gametest.framework.TestData<E> testData(E env, net.minecraft.resources.Identifier structure,
+                                                                            int maxTicks, boolean skyAccess, int padding) {
+        return new net.minecraft.gametest.framework.TestData<>(env, structure, maxTicks, 0, true, net.minecraft.world.level.block.Rotation.NONE, false, 1, 1, skyAccess, padding);
+    }
 }

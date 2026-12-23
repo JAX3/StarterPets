@@ -31,7 +31,7 @@ each (the Bee in Natural, Rose, Sky, Mint, Violet and Ember). It keeps its colou
 | Bee | **Pollinate**: grows crops near it now and then | **Bloom**: grows the crops around it |
 | Turtle | **Shell Guard**: Resistance while you sneak near it | **Hard Shell**: Resistance II for you and your pets |
 | Frog | **Leap**: you jump higher near it | **Slime Sense**: slimes nearby glow |
-| Allay | **Helping Hands**: snaps up items within 12 blocks for you, four times a second | **Sweep**: gathers every loose item nearby |
+| Allay | **Helping Hands**: flies to loose items within 24 blocks and snaps them up for you | **Sweep**: gathers every loose item nearby |
 
 Abilities reach further and last longer as your companion levels up, and come back sooner the better friends you are.
 
@@ -72,7 +72,8 @@ experience, friendship and cooldown multipliers, knocked-out time, permanent dea
 
 Each species is a JSON file in `data/<namespace>/starterpets/species/`: its mob, whether it's a starter, ratings, foods,
 per-level bonuses, abilities (`aura`, `boost`, `collect`, `detect`, `grow`, `protect`; a passive `collect` can set
-how often it picks up with `interval`, in ticks, and how many stacks each time with `stacks`), evolution paths and the colours
+how often it picks up with `interval`, in ticks, how many stacks each time with `stacks`, and with `seek` how far
+round its owner it goes after items), evolution paths and the colours
 it can be picked in (`colours`: either a data component of its mob, such as `minecraft:wolf/variant`, and the values
 it can take, or names in `values` with a `"#RRGGBB"` for each in `tints`, which draw the mob from a greyscale copy of
 its texture in that colour, `"#FFFFFF"` meaning its own look, plus an optional `lighten` from 0 to 1 that brightens

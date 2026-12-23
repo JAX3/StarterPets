@@ -103,10 +103,20 @@ public final class Abilities {
         }
     }
 
+    /**
+     * Whether a companion of {@code owner} would pick {@code item} up: not one a player threw (its owner, or someone
+     * handing items over), and its owner has room. Drops from mobs, blocks and deaths have no thrower.
+     */
+    static boolean collectable(ItemEntity item, ServerPlayer owner) {
+        if (!item.isAlive() || item.getOwner() instanceof net.minecraft.world.entity.player.Player) return false;
+        var inventory = owner.getInventory();
+        return inventory.getFreeSlot() >= 0 || inventory.getSlotWithRemainingSpace(item.getItem()) >= 0;
+    }
+
     /** Picks up loose items near the companion and gives them to its owner; at most {@code limit} stacks. */
     static int collect(Mob mob, ServerPlayer owner, ServerLevel level, double range, int limit) {
         List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(range),
-                item -> item.isAlive() && !item.hasPickUpDelay() && item.getOwner() != owner);
+                item -> !item.hasPickUpDelay() && collectable(item, owner));
         int taken = 0;
         for (ItemEntity item : items) {
             if (taken >= limit) break;

@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LandOnOwnersShoulderGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
@@ -64,6 +65,8 @@ public final class CompanionBehaviour {
         double travelled;
         long warnedAt;
         boolean steering;
+        /** The loose item it's going after (a collector that seeks), or null. */
+        @Nullable ItemEntity seeking;
     }
 
     static State state(Mob mob) {
@@ -175,7 +178,7 @@ public final class CompanionBehaviour {
         if (state.target != null) {
             fight(mob, data, species.get(), state, level);
         } else {
-            move(mob, data, owner, state);
+            move(mob, data, species.get(), owner, state, level);
         }
 
         if (owner != null && owner.level() == level) {
@@ -185,7 +188,9 @@ public final class CompanionBehaviour {
         if (time % 200 == mob.getId() % 200 && level.getRandom().nextInt(3) == 0) idleParticles(mob, data, level);
     }
 
-    private static void move(Mob mob, CompanionData data, @Nullable ServerPlayer owner, State state) {
+    private static void move(Mob mob, CompanionData data, CompanionSpecies species, @Nullable ServerPlayer owner, State state,
+                             ServerLevel level) {
+        if (data.mode != Mode.FOLLOW && data.mode != Mode.WANDER) state.seeking = null;
         switch (data.mode) {
             case FOLLOW -> {
                 if (owner == null || owner.level() != mob.level() || owner.isSpectator()) {
@@ -196,6 +201,8 @@ public final class CompanionBehaviour {
                 if (distance > ModConfigs.get(ModConfigs.SERVER.teleportDistance) && owner.onGround()) {
                     Companions.teleportTo(mob, owner);
                     stopSteering(mob, state);
+                } else if (seek(mob, data, species, owner, owner.position(), state, level)) {
+                    sit(mob, false);
                 } else if (distance > CLOSE + 2) {
                     steer(mob, owner.position(), owner, distance > 10 ? 1.4 : 1.1, state);
                 } else if (distance < CLOSE) {
@@ -214,6 +221,10 @@ public final class CompanionBehaviour {
                 BlockPos post = data.post != null ? data.post : mob.blockPosition();
                 double radius = data.mode == Mode.WANDER ? WANDER_RADIUS : GUARD_RADIUS / 2;
                 double distance = Math.sqrt(mob.distanceToSqr(Vec3.atBottomCenterOf(post)));
+                if (data.mode == Mode.WANDER && owner != null && owner.level() == level
+                        && seek(mob, data, species, owner, Vec3.atBottomCenterOf(post), state, level)) {
+                    return;
+                }
                 if (distance > radius) {
                     steer(mob, Vec3.atBottomCenterOf(post), null, 1.1, state);
                 } else if (distance < radius - 2) {
@@ -221,6 +232,39 @@ public final class CompanionBehaviour {
                 }
             }
         }
+    }
+
+    /**
+     * A collector that seeks (its passive collect has a {@code seek} radius, as the Allay's does) goes after the nearest
+     * loose item its owner would take within that radius of {@code around}: its owner when following, its post when
+     * wandering. Items already in its reach are left to the passive. Returns whether it's going after one.
+     */
+    private static boolean seek(Mob mob, CompanionData data, CompanionSpecies species, ServerPlayer owner, Vec3 around,
+                                State state, ServerLevel level) {
+        Ability collect = null;
+        for (Ability a : species.passives()) {
+            if (a.type() == Ability.Type.COLLECT && a.seek() > 0) collect = a;
+        }
+        if (collect == null) {
+            state.seeking = null;
+            return false;
+        }
+        double radius = collect.seek() * Abilities.strength(data);
+        double reach = Abilities.range(collect, data);
+        ItemEntity item = state.seeking;
+        if (item != null && (item.level() != level || item.position().distanceTo(around) > radius || !Abilities.collectable(item, owner))) {
+            item = null;
+        }
+        if (item == null && level.getGameTime() % 10 == mob.getId() % 10) {
+            item = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(around, radius * 2, radius * 2, radius * 2),
+                            i -> Abilities.collectable(i, owner) && i.position().distanceTo(around) <= radius
+                                    && !mob.getBoundingBox().inflate(reach).contains(i.position()))
+                    .stream().min(java.util.Comparator.comparingDouble(i -> i.distanceToSqr(mob))).orElse(null);
+        }
+        state.seeking = item;
+        if (item == null) return false;
+        steer(mob, item.position(), null, 1.4, state);
+        return true;
     }
 
     private static void pickTarget(Mob mob, CompanionData data, CompanionSpecies species, @Nullable ServerPlayer owner, State state, ServerLevel level) {

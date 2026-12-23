@@ -82,6 +82,7 @@ public final class CompanionGameTests {
         TESTS.put("aura_passive", CompanionGameTests::auraPassive);
         TESTS.put("collect_passive", CompanionGameTests::collectPassive);
         TESTS.put("allay_collects_fast", CompanionGameTests::allayCollectsFast);
+        TESTS.put("allay_seeks_items", CompanionGameTests::allaySeeksItems);
         TESTS.put("grow_ability", CompanionGameTests::growAbility);
         TESTS.put("detect_ability", CompanionGameTests::detectAbility);
         TESTS.put("feeding_builds_friendship", CompanionGameTests::feedingBuildsFriendship);
@@ -93,13 +94,20 @@ public final class CompanionGameTests {
         TESTS.forEach((name, fn) -> FUNCTIONS.register(name, () -> fn));
     }
 
+    /** Tests run in a batch of their own (see {@link #registerTests}). */
+    private static final java.util.Set<String> ALONE = java.util.Set.of("allay_seeks_items", "allay_collects_fast");
+
     private CompanionGameTests() {}
 
     public static void registerTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(StarterPets.id("companions"), new TestEnvironmentDefinition.AllOf());
+        // An Allay's Helping Hands reaches 12 blocks and seeks 24, which takes the items of the tests beside it: the
+        // tests with one out run in their own batch with 32 blocks of space round them, open to the sky so it can
+        // fly up.
+        Holder<TestEnvironmentDefinition<?>> alone = event.registerEnvironment(StarterPets.id("companions_alone"), new TestEnvironmentDefinition.AllOf());
         TESTS.forEach((name, fn) -> event.registerTest(StarterPets.id(name),
                 new FunctionGameTestInstance(net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, StarterPets.id(name)),
-                        new TestData<>(env, STRUCTURE, 400, 0, true))));
+                        ALONE.contains(name) ? McTest.testData(alone, STRUCTURE, 400, true, 32) : new TestData<>(env, STRUCTURE, 400, 0, true))));
     }
 
     // ------------------------------------------------------------------ helpers
@@ -428,6 +436,36 @@ public final class CompanionGameTests {
             boolean all = kinds.stream().allMatch(k -> owner.getInventory().countItem(k) == 1);
             check(h, all, "Allay hasn't brought all twelve yet");
             check(h, h.getLevel().getGameTime() - start <= 20, "Took longer than a second");
+        });
+    }
+
+    /**
+     * Following, the Allay goes after a loose item out of its reach (one floating 16 blocks up); told to stay, it
+     * leaves it. The Fox doesn't seek.
+     */
+    private static void allaySeeksItems(GameTestHelper h) {
+        check(h, species(h, "allay").passives().getFirst().seek() == 24, "Helping Hands doesn't seek 24 blocks");
+        check(h, species(h, "fox").passives().getFirst().seek() == 0, "The Fox seeks");
+        ServerPlayer owner = owner(h, new BlockPos(3, 1, 3));
+        Mob allay = claim(h, owner, "allay");
+        allay.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 1, 2))));
+        CompanionBehaviour.command(allay, Mode.STAY);
+        Vec3 up = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 17, 3)));
+        // An item no other test uses, so what it fetches is this one.
+        ItemEntity item = new ItemEntity(h.getLevel(), up.x, up.y, up.z, new ItemStack(Items.NAUTILUS_SHELL));
+        item.setPickUpDelay(0);
+        item.setNoGravity(true);
+        item.setDeltaMovement(Vec3.ZERO);
+        h.getLevel().addFreshEntity(item);
+        h.runAfterDelay(60, () -> {
+            check(h, owner.getInventory().countItem(Items.NAUTILUS_SHELL) == 0 && allay.getY() < up.y - 12, "Went for it while staying");
+            CompanionBehaviour.command(allay, Mode.FOLLOW);
+            h.succeedWhen(() -> {
+                check(h, owner.getInventory().countItem(Items.NAUTILUS_SHELL) == 1, "Allay didn't fetch the nautilus shell");
+                // It flew above the test area, where the clean-up between tests doesn't reach: left out, it would go
+                // after the next batch's items. Stored, it's gone for good (removed, it would be summoned back).
+                Companions.store(owner, allay.getUUID());
+            });
         });
     }
 

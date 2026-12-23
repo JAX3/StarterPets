@@ -22,9 +22,11 @@ import net.minecraft.world.effect.MobEffect;
  * @param allies    whether a boost also reaches the owner's other companions and tamed animals nearby
  * @param interval  ticks between a passive collect's pickups (1 to 200; default 20, once a second)
  * @param stacks    stacks a passive collect picks up each time (default 4)
+ * @param seek      for a passive collect: blocks around its owner (or its post, wandering) it goes after loose items
+ *                  in; 0 (the default) stays put and only picks up what's in {@code range}
  */
 public record Ability(Type type, String name, List<EffectEntry> effects, int duration, double range, Target target,
-                      Condition condition, boolean allies, int interval, int stacks) {
+                      Condition condition, boolean allies, int interval, int stacks, double seek) {
     public static final Codec<Ability> CODEC = RecordCodecBuilder.create(i -> i.group(
             Type.CODEC.fieldOf("type").forGetter(Ability::type),
             Codec.STRING.fieldOf("name").forGetter(Ability::name),
@@ -35,7 +37,8 @@ public record Ability(Type type, String name, List<EffectEntry> effects, int dur
             Condition.CODEC.optionalFieldOf("condition", Condition.ALWAYS).forGetter(Ability::condition),
             Codec.BOOL.optionalFieldOf("allies", false).forGetter(Ability::allies),
             Codec.intRange(1, 200).optionalFieldOf("interval", 20).forGetter(Ability::interval),
-            Codec.intRange(1, 64).optionalFieldOf("stacks", 4).forGetter(Ability::stacks)
+            Codec.intRange(1, 64).optionalFieldOf("stacks", 4).forGetter(Ability::stacks),
+            Codec.doubleRange(0, 48).optionalFieldOf("seek", 0.0).forGetter(Ability::seek)
     ).apply(i, Ability::new));
 
     /** An effect and its level (0 is level I). */
